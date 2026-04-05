@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Question Generator – EMLE QBank</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root{--blue:#0066CC;--blue-dark:#004A99;--blue-light:#00BFFF;--blue-glow:rgba(0,102,204,0.12);--green:#10B981;--red:#EF4444;--gold:#F5A623;--bg:#F8FAFC;--bg-card:#FFFFFF;--bg-input:#F1F5F9;--text:#1E2937;--text-mid:#4B5563;--text-muted:#9CA3AF;--border:#E2E8F0;--radius:10px;--radius-lg:16px;--font:'Tajawal',sans-serif;--transition:all 0.25s ease}
+    [data-theme="dark"]{--bg:#0F172A;--bg-card:#1E293B;--bg-input:#334155;--text:#F1F5F9;--text-mid:#CBD5E1;--text-muted:#64748B;--border:#334155}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);direction:rtl;min-height:100vh;transition:background .3s,color .3s}
+    a{color:inherit;text-decoration:none}
+
+    /* NAVBAR */
+    .navbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(248,250,252,0.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    [data-theme="dark"] .navbar{background:rgba(15,23,42,0.94)}
+    .nav-inner{max-width:1200px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .nav-logo{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;color:var(--text)}
+    .logo-icon{width:32px;height:32px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900;box-shadow:0 4px 10px rgba(0,102,204,0.35)}
+    .nav-logo strong{color:var(--blue)}
+    .nav-links{display:flex;gap:4px}
+    .nav-links a{padding:7px 12px;border-radius:var(--radius);font-size:14px;font-weight:600;color:var(--text-mid);transition:var(--transition)}
+    .nav-links a:hover,.nav-links a.active{background:var(--blue-glow);color:var(--blue)}
+    .nav-actions{display:flex;align-items:center;gap:8px}
+    .theme-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;font-size:14px;transition:var(--transition)}
+    .nav-user{font-size:13px;font-weight:700;color:var(--blue);padding:5px 12px;background:var(--blue-glow);border-radius:100px}
+    .btn-ghost{padding:7px 14px;border-radius:var(--radius);font-size:13px;font-weight:700;color:var(--text-mid);border:none;background:transparent;cursor:pointer;font-family:var(--font)}
+    .hamburger{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text)}
+    @media(max-width:768px){.nav-links{display:none;position:absolute;top:64px;right:0;left:0;background:var(--bg-card);flex-direction:column;padding:12px;border-bottom:1px solid var(--border)}.nav-links.open{display:flex}.hamburger{display:block}}
+
+    /* PAGE */
+    .page{max-width:1100px;margin:0 auto;padding:84px 20px 60px}
+    .page-header{margin-bottom:32px}
+    .page-title{font-size:28px;font-weight:900;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+    .page-sub{font-size:15px;color:var(--text-mid);line-height:1.7}
+    .credits-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.25);border-radius:100px;padding:5px 12px;font-size:12px;font-weight:800;color:#B45309;margin-top:10px}
+
+    /* GRID */
+    .main-grid{display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start}
+    @media(max-width:900px){.main-grid{grid-template-columns:1fr}}
+
+    /* FORM PANEL */
+    .form-panel{background:var(--bg-card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:24px;position:sticky;top:84px}
+    .panel-title{font-size:16px;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+    .form-group{margin-bottom:16px}
+    label{font-size:12px;font-weight:700;color:var(--text-mid);margin-bottom:5px;display:block}
+    select,input[type=number]{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--bg-input);color:var(--text);font-family:var(--font);font-size:14px;outline:none;transition:var(--transition)}
+    select:focus,input:focus{border-color:var(--blue)}
+
+    /* UPLOAD ZONE */
+    .upload-zone{border:2px dashed var(--border);border-radius:var(--radius-lg);padding:24px;text-align:center;cursor:pointer;transition:var(--transition);position:relative}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--blue);background:var(--blue-glow)}
+    .upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .upload-icon{font-size:32px;margin-bottom:8px}
+    .upload-label{font-size:13px;font-weight:700;color:var(--text-mid);margin-bottom:3px}
+    .upload-sub{font-size:11px;color:var(--text-muted)}
+    .upload-preview{display:flex;align-items:center;gap:8px;margin-top:10px;background:rgba(16,185,129,0.08);border-radius:var(--radius);padding:8px 12px;border:1px solid rgba(16,185,129,0.2);display:none}
+    .upload-preview.show{display:flex}
+    .upload-preview-name{font-size:13px;font-weight:700;color:var(--green);flex:1}
+    .upload-remove{background:none;border:none;cursor:pointer;font-size:16px;color:var(--red);padding:2px}
+
+    /* GENERATE BTN */
+    .btn-generate{width:100%;padding:14px;border-radius:var(--radius);font-size:15px;font-weight:800;background:linear-gradient(135deg,var(--blue) 0%,#0052A3 100%);color:#fff;border:none;cursor:pointer;font-family:var(--font);transition:var(--transition);box-shadow:0 6px 18px rgba(0,102,204,0.35);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+    .btn-generate:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,102,204,0.45)}
+    .btn-generate:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* RESULTS PANEL */
+    .results-panel{min-height:400px}
+    .results-empty{background:var(--bg-card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:60px 32px;text-align:center}
+    .results-empty-icon{font-size:56px;margin-bottom:16px}
+    .results-empty-title{font-size:18px;font-weight:800;margin-bottom:8px}
+    .results-empty-sub{font-size:14px;color:var(--text-mid);line-height:1.7}
+
+    /* LOADING STATE */
+    .loading-state{background:var(--bg-card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:48px 32px;text-align:center}
+    .loading-bar{height:4px;background:var(--border);border-radius:100px;overflow:hidden;margin:20px auto;max-width:300px}
+    .loading-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-light),var(--blue));background-size:200% 100%;border-radius:100px;animation:shimmer 1.5s ease infinite,expand 3s ease forwards}
+    @keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+    @keyframes expand{from{width:0}to{width:100%}}
+    .loading-steps{display:flex;flex-direction:column;gap:8px;max-width:280px;margin:16px auto 0;text-align:right}
+    .loading-step{font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:8px;opacity:0;animation:fadeIn .4s ease forwards}
+    .loading-step.done{color:var(--green)}
+    .loading-step.active{color:var(--blue)}
+    @keyframes fadeIn{to{opacity:1}}
+
+    /* GENERATED Q CARD */
+    .q-card{background:var(--bg-card);border-radius:var(--radius-lg);border:1px solid var(--border);margin-bottom:16px;overflow:hidden;transition:var(--transition);animation:slideUp .4s ease forwards;opacity:0}
+    @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .q-card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--bg)}
+    [data-theme="dark"] .q-card-header{background:rgba(255,255,255,0.03)}
+    .q-num{font-size:12px;font-weight:800;color:var(--text-muted)}
+    .q-subj-badge{padding:3px 9px;border-radius:100px;font-size:11px;font-weight:700}
+    .q-diff-badge{padding:3px 8px;border-radius:100px;font-size:11px;font-weight:700;background:rgba(245,166,35,0.1);color:#B45309}
+    .ai-badge{padding:3px 9px;border-radius:100px;font-size:11px;font-weight:800;background:rgba(139,92,246,0.1);color:#7C3AED;margin-right:auto}
+    .q-card-body{padding:18px}
+    .q-stem-text{font-size:14px;line-height:1.8;color:var(--text);margin-bottom:14px;padding:12px 14px;background:rgba(0,102,204,0.04);border-radius:var(--radius);border-right:3px solid var(--blue)}
+    .q-opts{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+    .q-opt{padding:9px 12px;border-radius:var(--radius);border:1.5px solid var(--border);font-size:13px;display:flex;align-items:flex-start;gap:8px;color:var(--text-mid);cursor:pointer;transition:var(--transition)}
+    .q-opt:hover{border-color:var(--blue);background:var(--blue-glow)}
+    .q-opt.correct-opt{background:rgba(16,185,129,0.07);border-color:var(--green);color:var(--green);font-weight:700}
+    .q-opt-letter{width:22px;height:22px;border-radius:50%;background:var(--bg);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+    .q-opt.correct-opt .q-opt-letter{background:var(--green);border-color:var(--green);color:#fff}
+    .q-exp{background:rgba(0,102,204,0.04);border-radius:var(--radius);padding:12px 14px;border:1px solid rgba(0,102,204,0.1);font-size:13px;color:var(--text-mid);line-height:1.75}
+    .q-exp-title{font-size:10px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+    .q-hy{background:rgba(245,166,35,0.07);border:1px solid rgba(245,166,35,0.2);border-radius:var(--radius);padding:10px 12px;margin-top:10px;font-size:12px;color:var(--text-mid);line-height:1.7}
+    .q-hy-title{font-size:10px;font-weight:800;color:var(--gold);margin-bottom:4px}
+    .q-card-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap}
+    .q-action-btn{padding:7px 14px;border-radius:var(--radius);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);border:1.5px solid var(--border);background:var(--bg);color:var(--text-mid);transition:var(--transition);display:flex;align-items:center;gap:5px}
+    .q-action-btn:hover{border-color:var(--blue);color:var(--blue)}
+    .q-action-btn.primary-action{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .q-action-btn.primary-action:hover{background:var(--blue-dark)}
+    .q-action-btn.done{background:rgba(16,185,129,0.1);color:var(--green);border-color:rgba(16,185,129,0.3)}
+
+    /* SUMMARY BAR */
+    .summary-bar{background:var(--bg-card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .summary-stat{text-align:center}
+    .summary-stat-num{font-size:22px;font-weight:900}
+    .summary-stat-label{font-size:11px;color:var(--text-muted)}
+    .summary-sep{width:1px;height:36px;background:var(--border)}
+    .summary-actions{margin-right:auto;display:flex;gap:8px}
+    .btn-add-all{padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:800;background:var(--blue);color:#fff;border:none;cursor:pointer;font-family:var(--font);transition:var(--transition)}
+    .btn-add-all:hover{background:var(--blue-dark);transform:translateY(-1px)}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:#1E293B;color:#fff;padding:11px 16px;border-radius:var(--radius);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,0.3);opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;max-width:280px}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><div class="logo-icon">E</div>EMLE <strong>QBank</strong></a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="qbank.html">QBank</a>
+      <a href="ai-generator.html" class="active">AI Generator</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="dashboard.html" id="dashLink" style="display:none">Dashboard</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-btn" id="themeToggle">🌙</button>
+      <span class="nav-user" id="navUser" style="display:none"></span>
+      <button class="btn-ghost" id="logoutBtn" style="display:none" onclick="logout()">Log Out</button>
+      <a href="login.html" class="btn-ghost" id="loginBtn">دخول</a>
+      <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <h1 class="page-title">🤖 AI Question Generator</h1>
+    <p class="page-sub">Generate custom EMLE-level questions on demand, or upload your own notes and let AI create questions from them instantly.</p>
+    <div class="credits-badge" id="creditsBadge">🤖 43 AI Generations Remaining</div>
+  </div>
+
+  <div class="main-grid">
+    <!-- FORM PANEL -->
+    <div class="form-panel">
+      <div class="panel-title">⚙️ Generation Settings</div>
+
+      <div class="form-group">
+        <label>Subject</label>
+        <select id="genSubject">
+          <option value="im">Internal Medicine</option>
+          <option value="surg">General Surgery</option>
+          <option value="peds">Pediatrics</option>
+          <option value="obg">OB/GYN</option>
+          <option value="em">Emergency Medicine</option>
+          <option value="mixed">Mixed (All Subjects)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Topic</label>
+        <select id="genTopic">
+          <option value="">All Topics</option>
+          <option>Cardiology</option>
+          <option>Pulmonology</option>
+          <option>Nephrology</option>
+          <option>Endocrinology</option>
+          <option>Gastroenterology</option>
+          <option>Hematology</option>
+          <option>Neurology</option>
+          <option>Infectious Disease</option>
+          <option>Acute Abdomen</option>
+          <option>Trauma</option>
+          <option>Breast</option>
+          <option>Neonatology</option>
+          <option>Obstetric Emergencies</option>
+          <option>Toxicology</option>
+          <option>Resuscitation</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Difficulty</label>
+        <select id="genDiff">
+          <option value="EMLE-Level">EMLE-Level (Recommended)</option>
+          <option value="hard">صعب</option>
+          <option value="medium">متوسط</option>
+          <option value="easy">سهل</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Number of Questions</label>
+        <select id="genCount">
+          <option value="3">٣ أسئلة</option>
+          <option value="5" selected>٥ أسئلة</option>
+          <option value="10">١٠ أسئلة</option>
+          <option value="20">٢٠ سؤال</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Upload Your Notes (PDF / Image / TXT)</label>
+        <div class="upload-zone" id="uploadZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <input type="file" id="fileInput" accept=".pdf,.txt,.jpg,.jpeg,.png" onchange="handleFileSelect(event)" />
+          <div class="upload-icon">📄</div>
+          <div class="upload-label">Drag & drop your file here or click to browse</div>
+          <div class="upload-sub">PDF, TXT, JPG, PNG – Max size 10MB</div>
+        </div>
+        <div class="upload-preview" id="uploadPreview">
+          <span>📎</span>
+          <span class="upload-preview-name" id="uploadName">ملف.pdf</span>
+          <button class="upload-remove" onclick="removeFile()">✕</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--blue-glow);border-radius:var(--radius);margin-bottom:14px;border:1px solid rgba(0,102,204,0.12)">
+        <input type="checkbox" id="weakTarget" style="width:15px;height:15px;cursor:pointer;accent-color:var(--blue)" />
+        <div>
+          <div style="font-size:13px;font-weight:700">🎯 Target My Weak Areas</div>
+          <div style="font-size:11px;color:var(--text-muted)">Generates questions on your weakest topics</div>
+        </div>
+      </div>
+
+      <button class="btn-generate" id="genBtn" onclick="generateQuestions()">
+        <span id="genBtnText">✨ Generate Questions Now</span>
+      </button>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div class="results-panel" id="resultsPanel">
+      <!-- EMPTY STATE -->
+      <div class="results-empty" id="emptyState">
+        <div class="results-empty-icon">🤖</div>
+        <div class="results-empty-title">AI جاهز للتوليد</div>
+        <div class="results-empty-sub">اختر Subject وTopic وDifficulty، ثم اضغط "ولّد الأسئلة".<br>You can also upload your notes and we will generate questions based on your content directly.<br><br><strong>Example:</strong> Upload a Cardiology PDF → AI generates 10 EMLE-Level questions from it in seconds.</div>
+      </div>
+
+      <!-- LOADING STATE -->
+      <div class="loading-state" id="loadingState" style="display:none">
+        <div style="font-size:40px;margin-bottom:12px">🧠</div>
+        <div style="font-size:17px;font-weight:800;margin-bottom:6px">AI is working...</div>
+        <div style="font-size:13px;color:var(--text-muted)">Generating custom EMLE-level questions for you</div>
+        <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+        <div class="loading-steps" id="loadingSteps"></div>
+      </div>
+
+      <!-- GENERATED QUESTIONS -->
+      <div id="generatedContainer" style="display:none">
+        <!-- Summary bar + Questions injected by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════
+   AI GENERATED QUESTION TEMPLATES
+   (In production: calls Claude API)
+══════════════════════════════════ */
+const GENERATED_QUESTIONS = {
+  im: [
+    {subj:'Internal Medicine',topic:'Cardiology',diff:'EMLE-Level',
+     stem:'مريضة ٦٥ سنة مصابة بـ Hypertension من ١٥ سنة. جاءت بضيق تنفس عند الجهد وانتفاخ في الأقدام. الفحص: نبض قمي منزاح ناحية اليسار، S3 Gallop مسموع. CXR: تضخم قلبي وحقول رئوية مكتظة. Echo: EF = ٣٥٪.',
+     question:'ما التشخيص والعلاج الأمثل لهذه المريضة؟',
+     opts:['Heart Failure مع Reduced EF – Furosemide فقط','Heart Failure مع Reduced EF – ACEi/ARB + Beta-blocker + MRA + Diuretic','Dilated Cardiomyopathy – Digoxin فقط','Hypertensive Heart Disease – Ca Channel Blocker فقط','Aortic Stenosis – عملية صمام فوراً'],
+     correct:1,
+     exp:'HFrEF (EF < ٤٠٪): علاج Gold Standard = ACEi/ARB + Beta-blocker + MRA (Spironolactone) + Loop Diuretic. SGLT2 Inhibitors (Dapagliflozin) أضيفت حديثاً للـ guidelines.',
+     hy:'LVEF < ٤٠٪ = HFrEF. LVEF ٤٠-٥٠٪ = HFmrEF. LVEF > ٥٠٪ = HFpEF. S3 Gallop = دليل على Volume Overload.'},
+    {subj:'Internal Medicine',topic:'Nephrology',diff:'EMLE-Level',
+     stem:'رجل ٥٠ سنة جاء بآلام مفصلية وطفح في شكل فراشة على الوجه. الفحص: حرارة ٣٨.٥، lymphadenopathy. فحوصات: ANA +، Anti-dsDNA +، Complement C3/C4 منخفض، بروتين في البول (+٣٫٥ g/24h).',
+     question:'ما هو أخطر مضاعفة تهدد حياة هذا المريض؟',
+     opts:['Lupus Nephritis → Renal Failure','Drug-induced Lupus','Rheumatoid Arthritis','Systemic Sclerosis','Sarcoidosis'],
+     correct:0,
+     exp:'SLE: Butterfly Rash + ANA+ + Anti-dsDNA+ + Low Complement + Proteinuria = Lupus Nephritis (أخطر مضاعفة). Proteinuria > ٣.٥g/24h = Nephrotic Syndrome → Lupus Nephritis Class V.',
+     hy:'ANA: sensitive لـ SLE لكن غير specific. Anti-dsDNA: specific جداً + يتعلق بنشاط المرض. Low C3/C4 = Active Disease. Hydroxychloroquine: أساسي في علاج SLE.'},
+  ],
+  surg: [
+    {subj:'General Surgery',topic:'Vascular',diff:'EMLE-Level',
+     stem:'رجل ٧٠ سنة مدخن بألم في الساق عند المشي يريحه التوقف (Claudication) من ٦ شهور. الفحص: لا نبض في أسفل الساق اليسرى. ABI = ٠.٥.',
+     question:'ما التدبير الأنسب للحفاظ على الطرف؟',
+     opts:['Cilostazol فقط','تحسين نمط الحياة ومشي يومي','Angioplasty أو Bypass Graft حسب التصوير','بتر الطرف فوراً','مضاد تخثر فقط'],
+     correct:2,
+     exp:'ABI < ٠.٦ = Severe PAD. Claudication لوحدها تتحسن بالعلاج المحافظ، لكن ABI ٠.٥ مع Symptoms Limiting Activity = Revascularization (PTA أو Bypass) بعد Angiography.',
+     hy:'ABI طبيعي: ١-١.٤. ABI ٠.٦-٠.٩: Mild-Moderate PAD. ABI < ٠.٦: Severe PAD. ABI < ٠.٤: Critical Limb Ischemia. Leriche Syndrome: الانسداد بـ Aorta + Aortoiliac.'},
+  ],
+  peds: [
+    {subj:'Pediatrics',topic:'Hematology',diff:'EMLE-Level',
+     stem:'طفل ٨ سنوات بشحوب وإرهاق وتضخم طحال. Hb ٧.٥، MCV ٦٥، فيلم دم: Hypochromic Microcytic. HbA₂ مرتفع. الأب والأم يحملان صفة وراثية.',
+     question:'ما التشخيص وأفضل علاج على المدى البعيد؟',
+     opts:['Iron Deficiency Anemia – مكملات حديد','Beta-Thalassemia Major – نقل دم منتظم + Chelation Therapy + Bone Marrow Transplantation','Sickle Cell Disease – Hydroxyurea','G6PD Deficiency – تجنب المحفزات','Aplastic Anemia – CSF'],
+     correct:1,
+     exp:'Beta-Thalassemia Major: HbA₂ مرتفع + Microcytic + أبوين حاملين + Splenomegaly. علاج: نقل دم كل ٣-٤ أسابيع + Desferrioxamine (Chelation) + Bone Marrow Transplantation = العلاج الشافي.',
+     hy:'Thalassemia Minor: لا أعراض، HbA₂ مرتفع قليلاً. Major: يحتاج نقل دم. Iron overload → Cardiac failure. Hydroxyurea: لـ Sickle Cell مش Thalassemia.'},
+  ],
+  obg: [
+    {subj:'OB/GYN',topic:'Gynecologic Oncology',diff:'EMLE-Level',
+     stem:'سيدة ٥٥ سنة بعد انقطاع الطمث بـ ٥ سنوات جاءت بنزيف مهبلي. Ultrasound: سماكة بطانة الرحم ١٤mm.',
+     question:'ما الخطوة التشخيصية الأهم؟',
+     opts:['مراقبة وإعادة US بعد ٣ شهور','Hysteroscopy + Biopsy من بطانة الرحم','Pap Smear','Laparoscopy','CA-125 فقط'],
+     correct:1,
+     exp:'Postmenopausal Bleeding + Endometrial Thickness > ٤mm = يجب استبعاد Endometrial Cancer. Gold Standard: Hysteroscopy + Directed Biopsy (أفضل من Blind Biopsy).',
+     hy:'Endometrial Thickness: < ٤mm postmenopausal = reassuring. > ٤mm = Biopsy مطلوب. Endometrial Cancer: أشيع Ca نساء بعد Cervical Ca. Risk Factors: Obesity, PCOS, Tamoxifen, Unopposed Estrogen.'},
+  ],
+  em: [
+    {subj:'Emergency Medicine',topic:'Neurological Emergencies',diff:'EMLE-Level',
+     stem:'رجل ٤٥ سنة فقدان وعي مفاجئ مع حركات تشنجية تعميمية استمرت ٧ دقائق، ثم عاد لوعيه ببطء. لا تاريخ مرضي سابق. سكر الدم ٩٠ mg/dL. ضغط ١٣٠/٨٠.',
+     question:'ما أول خطوة بعد تثبيت الحالة؟',
+     opts:['ابدأ Levetiracetam فوراً بدون تقييم','MRI Brain + EEG + اختبارات دم كاملة','Lumbar Puncture فوراً','CT Brain بدون Contrast فوراً','إرسال المريض للبيت'],
+     correct:3,
+     exp:'First Seizure في البالغين: بعد تثبيت الحالة → CT Brain بدون Contrast فوراً لاستبعاد Hemorrhage أو Mass. ثم MRI + EEG + Labs. لا تبدأ AED من Seizure واحدة إلا لو CT/MRI أظهر سبباً.',
+     hy:'Status Epilepticus: نوبة > ٥ دقائق أو نوبتان بدون إفاقة = طوارئ! علاج: Benzodiazepine IV → Phenytoin → Phenobarbital → General Anesthesia. Postictal State: نعاس وارتباك بعد النوبة.'},
+  ],
+  mixed: [], // will use from all subjects
+};
+
+// Fill mixed
+GENERATED_QUESTIONS.mixed = [
+  ...GENERATED_QUESTIONS.im,
+  ...GENERATED_QUESTIONS.surg,
+  ...GENERATED_QUESTIONS.peds,
+  ...GENERATED_QUESTIONS.obg,
+  ...GENERATED_QUESTIONS.em,
+];
+
+const LOADING_STEPS = [
+  'Analyzing your request and requirements...',
+  'Reviewing the EMLE medical database...',
+  'Generating clinical vignettes...',
+  'Crafting options and distractors...',
+  'Writing explanations and high-yield points...',
+  'Performing quality review...',
+];
+
+let generatedQs = [];
+let addedToQBank = new Set();
+let uploadedFile = null;
+let credits = 43;
+
+/* ══════════════════════════════════
+   GENERATE
+══════════════════════════════════ */
+async function generateQuestions() {
+  const subj = document.getElementById('genSubject').value;
+  const count = parseInt(document.getElementById('genCount').value);
+
+  if (credits <= 0) {
+    showToast('⚠️ AI Generations exhausted! Upgrade your plan.');
+    setTimeout(()=>window.location.href='pricing.html', 1500);
+    return;
+  }
+
+  // UI State: loading
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('generatedContainer').style.display='none';
+  const loading = document.getElementById('loadingState');
+  loading.style.display='block';
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled=true;
+  btn.innerHTML='<div class="spinner"></div><span>Generating...</span>';
+
+  // Animate loading steps
+  const stepsContainer = document.getElementById('loadingSteps');
+  stepsContainer.innerHTML='';
+  LOADING_STEPS.forEach((step, i) => {
+    const el = document.createElement('div');
+    el.className='loading-step';
+    el.style.animationDelay = (i*0.4)+'s';
+    el.innerHTML=`<span>${i < LOADING_STEPS.length-1 ? '⟳':'✓'}</span>${step}`;
+    stepsContainer.appendChild(el);
+  });
+
+  // Simulate AI generation delay
+  await new Promise(r => setTimeout(r, 3200 + Math.random()*1000));
+
+  // Mark steps as done
+  stepsContainer.querySelectorAll('.loading-step').forEach((el,i) => {
+    setTimeout(()=>{ el.classList.add('done'); el.querySelector('span').textContent='✓'; }, i*100);
+  });
+
+  await new Promise(r => setTimeout(r, 400));
+
+  // Get questions from pool
+  let pool = GENERATED_QUESTIONS[subj] || GENERATED_QUESTIONS.mixed;
+  if (pool.length === 0) pool = GENERATED_QUESTIONS.mixed;
+
+  // Shuffle and take count
+  const shuffled = [...pool].sort(()=>Math.random()-0.5);
+  generatedQs = shuffled.slice(0, Math.min(count, shuffled.length));
+
+  // If we have fewer than requested, add from mixed
+  if (generatedQs.length < count) {
+    const extra = GENERATED_QUESTIONS.mixed.filter(q=>!generatedQs.includes(q));
+    const shuffledExtra = extra.sort(()=>Math.random()-0.5);
+    generatedQs = [...generatedQs, ...shuffledExtra].slice(0, count);
+  }
+
+  // Reduce credits
+  credits -= generatedQs.length;
+  document.getElementById('creditsBadge').textContent = `🤖 ${credits} AI Generation متبقية`;
+
+  // Show results
+  loading.style.display='none';
+  renderGeneratedQuestions();
+
+  // Reset btn
+  btn.disabled=false;
+  btn.innerHTML='<span>✨ Generate Again</span>';
+
+  showToast(`✅ Generated ${generatedQs.length} EMLE-Level questions successfully!`);
+}
+
+function renderGeneratedQuestions() {
+  const container = document.getElementById('generatedContainer');
+  container.style.display='block';
+  container.innerHTML='';
+
+  // Summary bar
+  const bar = document.createElement('div');
+  bar.className='summary-bar';
+  bar.innerHTML=`
+    <div class="summary-stat"><div class="summary-stat-num" style="color:var(--blue)">${generatedQs.length}</div><div class="summary-stat-label">questions generated</div></div>
+    <div class="summary-sep"></div>
+    <div class="summary-stat"><div class="summary-stat-num" style="color:var(--green)">100%</div><div class="summary-stat-label">EMLE-Level</div></div>
+    <div class="summary-sep"></div>
+    <div class="summary-stat"><div class="summary-stat-num" style="color:var(--gold)">${generatedQs.length}</div><div class="summary-stat-label">مراجعة طبية</div></div>
+    <div class="summary-actions">
+      <button class="btn-add-all" onclick="addAllToQBank()">📚 Add All to QBank</button>
+      <button class="btn-add-all" style="background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.3)" onclick="saveAllAsCards()">🃏 Save as SmartCards</button>
+    </div>`;
+  container.appendChild(bar);
+
+  // Questions
+  generatedQs.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className='q-card';
+    card.style.animationDelay=(qi*0.1)+'s';
+    const sc={'Internal Medicine':'rgba(239,68,68,0.1);color:#DC2626','General Surgery':'rgba(59,130,246,0.1);color:#2563EB','Pediatrics':'rgba(16,185,129,0.1);color:#059669','OB/GYN':'rgba(168,85,247,0.1);color:#7C3AED','Emergency Medicine':'rgba(245,166,35,0.1);color:#B45309'}[q.subj]||'rgba(0,102,204,0.1);color:var(--blue)';
+    card.innerHTML=`
+      <div class="q-card-header">
+        <span class="q-num">سؤال ${qi+1}</span>
+        <span class="q-subj-badge" style="background:${sc.split(';')[0]};${sc.split(';')[1]}">${q.subj}</span>
+        <span class="q-diff-badge">${q.diff}</span>
+        <span class="ai-badge" style="background:rgba(139,92,246,0.1);color:#7C3AED">🤖 AI-Generated</span>
+      </div>
+      <div class="q-card-body">
+        <div class="q-stem-text">${q.stem}</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--text)">❓ ${q.question}</div>
+        <div class="q-opts">
+          ${q.opts.map((opt,i)=>`
+            <div class="q-opt ${i===q.correct?'correct-opt':''}" onclick="toggleOptPreview(this)">
+              <div class="q-opt-letter">${'ABCDE'[i]}</div>
+              <span>${opt}</span>
+              ${i===q.correct?'<span style="margin-right:auto;font-size:14px">✅</span>':''}
+            </div>`).join('')}
+        </div>
+        <div class="q-exp">
+          <div class="q-exp-title">💡 الشرح</div>
+          ${q.exp}
+          <div class="q-hy"><div class="q-hy-title">⭐ High-Yield</div>${q.hy}</div>
+        </div>
+      </div>
+      <div class="q-card-footer">
+        <button class="q-action-btn primary-action" id="addBtn-${qi}" onclick="addToQBank(${qi})">📚 Add to QBank</button>
+        <button class="q-action-btn" onclick="saveAsCard(${qi})">🃏 Save as SmartCard</button>
+        <button class="q-action-btn" onclick="regenerateQ(${qi})">🔄 Regenerate</button>
+        <button class="q-action-btn" onclick="reportQ(${qi})" style="margin-right:auto;color:var(--text-muted)">⚑ Report</button>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+function addToQBank(qi) {
+  addedToQBank.add(qi);
+  const btn = document.getElementById(`addBtn-${qi}`);
+  btn.className='q-action-btn done';
+  btn.textContent='✅ Added';
+  btn.disabled=true;
+  showToast('📚 Question added to QBank!');
+}
+
+function addAllToQBank() {
+  generatedQs.forEach((_,i)=>addToQBank(i));
+  showToast(`✅ Added ${generatedQs.length} questions to QBank!`);
+}
+
+function saveAsCard(qi) { showToast('🃏 Question saved as SmartCard!'); }
+function saveAllAsCards() {
+  generatedQs.forEach((_,i)=>saveAsCard(i));
+  showToast(`🃏 Saved ${generatedQs.length} questions as SmartCards!`);
+}
+
+function regenerateQ(qi) { showToast('🔄 Question regeneration coming soon!'); }
+function reportQ(qi) { showToast('⚑ Team notified. Thank you for your feedback!'); }
+
+function toggleOptPreview(el) { el.classList.toggle('correct-opt'); }
+
+/* ══════════════════════════════════
+   FILE UPLOAD
+══════════════════════════════════ */
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) setUploadedFile(file);
+}
+function handleDragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('dragover'); }
+function handleDragLeave() { document.getElementById('uploadZone').classList.remove('dragover'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) setUploadedFile(file);
+}
+function setUploadedFile(file) {
+  uploadedFile=file;
+  document.getElementById('uploadName').textContent=file.name;
+  document.getElementById('uploadPreview').classList.add('show');
+  showToast(`📎 Uploaded "${file.name}" – AI will generate questions from it!`);
+}
+function removeFile() {
+  uploadedFile=null;
+  document.getElementById('uploadPreview').classList.remove('show');
+  document.getElementById('fileInput').value='';
+  showToast('File removed');
+}
+
+/* ══════════════════════════════════
+   THEME & NAV
+══════════════════════════════════ */
+const savedTheme=localStorage.getItem('emle_theme')||'light';
+document.documentElement.setAttribute('data-theme',savedTheme);
+document.getElementById('themeToggle').textContent=savedTheme==='dark'?'☀️':'🌙';
+document.getElementById('themeToggle').onclick=()=>{
+  const c=localStorage.getItem('emle_theme')||'light',n=c==='dark'?'light':'dark';
+  localStorage.setItem('emle_theme',n);
+  document.documentElement.setAttribute('data-theme',n);
+  document.getElementById('themeToggle').textContent=n==='dark'?'☀️':'🌙';
+};
+
+const user=JSON.parse(localStorage.getItem('emle_user')||'null');
+if(user&&user.loggedIn){
+  document.getElementById('navUser').textContent='د. '+user.name.split(' ')[0];
+  document.getElementById('navUser').style.display='inline-flex';
+  document.getElementById('logoutBtn').style.display='inline-block';
+  document.getElementById('loginBtn').style.display='none';
+  document.getElementById('dashLink').style.display='block';
+}
+function logout(){localStorage.removeItem('emle_user');window.location.href='index.html';}
+
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.opacity='1';el.style.transform='translateY(0)';
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(8px)';},2800);
+}
+</script>
+</body>
+</html>

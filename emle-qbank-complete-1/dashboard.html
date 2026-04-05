@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard – EMLE QBank</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--blue:#0057FF;--blue-dark:#0040CC;--blue-light:#60A5FA;--blue-glow:rgba(0,87,255,.1);--blue-soft:rgba(0,87,255,.06);--teal:#00C9A7;--green:#10B981;--red:#EF4444;--amber:#F59E0B;--navy:#0A1628;--bg:#F0F4F8;--bg-card:#FFFFFF;--bg-input:#F0F4FF;--text:#0D1B2A;--text-mid:#3D5166;--text-muted:#7A8FA6;--border:#E3E9F2;--radius:10px;--radius-lg:16px;--shadow:0 2px 12px rgba(13,27,42,.07);--shadow-md:0 6px 24px rgba(13,27,42,.1);--font:'Plus Jakarta Sans',system-ui,sans-serif;--transition:all .22s ease}
+[data-theme="dark"]{--bg:#0A1628;--bg-card:#152035;--bg-input:#1E3050;--text:#EDF2F8;--text-mid:#A8BBCF;--text-muted:#5A7290;--border:#1E3050}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;background:rgba(240,244,248,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+[data-theme="dark"] .navbar{background:rgba(10,22,40,.92)}
+.nav-inner{max-width:1280px;margin:0 auto;padding:0 24px;height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-logo{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;text-decoration:none;color:var(--text)}
+.logo-mark{width:32px;height:32px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,87,255,.35)}
+.logo-mark svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.5}
+.logo-text span{color:var(--blue)}
+.nav-links{display:flex;gap:2px}
+.nav-links a{padding:7px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--text-mid);transition:var(--transition)}
+.nav-links a:hover,.nav-links a.active{color:var(--blue);background:var(--blue-soft)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.user-pill{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;background:var(--blue-soft);border-radius:100px;font-size:13px;font-weight:700;color:var(--blue)}
+.user-av{width:26px;height:26px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}
+.theme-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.btn-logout{padding:7px 14px;border-radius:var(--radius);font-size:13px;font-weight:700;background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.2);cursor:pointer;font-family:var(--font);transition:var(--transition)}
+.btn-logout:hover{background:rgba(239,68,68,.15)}
+.hamburger{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text)}
+@media(max-width:768px){.nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--bg-card);flex-direction:column;padding:12px;border-bottom:1px solid var(--border)}.nav-links.open{display:flex}.hamburger{display:block}}
+
+/* PAGE */
+.page{max-width:1280px;margin:0 auto;padding:84px 24px 60px}
+
+/* WELCOME BANNER */
+.welcome-banner{background:linear-gradient(135deg,var(--navy) 0%,#0D2050 100%);border-radius:var(--radius-lg);padding:28px 32px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;overflow:hidden}
+.welcome-banner::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='48' height='48' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='24' cy='24' r='1.5' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/svg%3E")}
+.welcome-banner::after{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(0,87,255,.25),transparent 65%);border-radius:50%}
+@media(max-width:640px){.welcome-banner{flex-direction:column;text-align:center}}
+.wb-text{position:relative;z-index:1;color:#fff}
+.wb-greeting{font-size:12px;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:4px;text-transform:uppercase;letter-spacing:.8px}
+.wb-name{font-size:24px;font-weight:800;margin-bottom:5px;letter-spacing:-.01em}
+.wb-sub{font-size:13px;color:rgba(255,255,255,.65)}
+.wb-actions{display:flex;gap:10px;flex-shrink:0;position:relative;z-index:1;flex-wrap:wrap}
+@media(max-width:640px){.wb-actions{justify-content:center}}
+.btn-wb{padding:10px 20px;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);border:none;transition:var(--transition)}
+.btn-wb-white{background:#fff;color:var(--blue)}
+.btn-wb-white:hover{background:#FFD166;transform:translateY(-2px)}
+.btn-wb-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)!important}
+.btn-wb-ghost:hover{background:rgba(255,255,255,.2)}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:900px){.stats-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr}}
+.stat-card{background:var(--bg-card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:20px;transition:var(--transition)}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.sc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sc-icon{width:40px;height:40px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px}
+.sc-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:100px}
+.sc-badge.up{background:rgba(16,185,129,.1);color:var(--green)}
+.sc-badge.info{background:rgba(0,87,255,.08);color:var(--blue)}
+.sc-badge.gold{background:rgba(245,158,11,.1);color:var(--amber)}
+.sc-num{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.02em;margin-bottom:4px}
+.sc-label{font-size:12px;color:var(--text-muted);font-weight:500}
+.mini-bar{height:4px;background:var(--border);border-radius:100px;margin-top:10px;overflow:hidden}
+.mini-fill{height:100%;border-radius:100px;transition:width 1s ease}
+
+/* MAIN GRID */
+.main-grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+@media(max-width:1024px){.main-grid{grid-template-columns:1fr}}
+
+/* QUICK ACTIONS */
+.panel{background:var(--bg-card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:22px}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.panel-title{font-size:16px;font-weight:800}
+.panel-link{font-size:13px;font-weight:700;color:var(--blue)}
+.actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:600px){.actions-grid{grid-template-columns:1fr 1fr}}
+.action-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:var(--radius-lg);border:1.5px solid var(--border);cursor:pointer;transition:var(--transition);text-align:center;background:var(--bg)}
+.action-tile:hover{border-color:var(--blue);background:var(--blue-soft);transform:translateY(-3px)}
+.at-icon{font-size:26px}
+.at-label{font-size:12px;font-weight:700;color:var(--text-mid)}
+.at-sub{font-size:10px;color:var(--text-muted)}
+
+/* SUBJECT PERFORMANCE */
+.subj-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.subj-row:last-child{border-bottom:none}
+.sr-icon{font-size:17px;flex-shrink:0}
+.sr-name{font-size:13px;font-weight:700;min-width:140px}
+.sr-bar{flex:1;height:5px;background:var(--border);border-radius:100px;overflow:hidden}
+.sr-fill{height:100%;border-radius:100px;transition:width 1.2s ease}
+.sr-pct{font-size:12px;font-weight:800;min-width:38px;text-align:right}
+.sr-stars{font-size:11px;color:#FBBF24;min-width:58px;text-align:right}
+
+/* SCORE CARD */
+.score-card{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-dark) 100%);border-radius:var(--radius-lg);padding:22px;color:#fff;text-align:center;margin-bottom:16px}
+.score-lbl{font-size:11px;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.score-num{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-bottom:4px}
+.score-sub{font-size:12px;opacity:.7;margin-bottom:14px}
+.pass-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.15);border-radius:100px;padding:7px 14px;font-size:13px;font-weight:700}
+.pass-dot{width:8px;height:8px;border-radius:50%;background:#4ADE80}
+
+/* UPCOMING TASKS */
+.task-item{display:flex;align-items:center;gap:11px;padding:11px;border-radius:var(--radius);cursor:pointer;transition:var(--transition);margin-bottom:4px}
+.task-item:hover{background:var(--blue-soft)}
+.task-icon{width:36px;height:36px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.task-name{font-size:13px;font-weight:700;flex:1}
+.task-meta{font-size:11px;color:var(--text-muted)}
+.task-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:100px}
+
+/* ACTIVITY */
+.activity-row{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.activity-row:last-child{border-bottom:none}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.act-text{font-size:13px;color:var(--text-mid);line-height:1.55}
+.act-time{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+/* HEAT MAP (simplified) */
+.streak-row{display:flex;gap:3px;flex-wrap:wrap;margin-top:8px}
+.streak-cell{width:10px;height:10px;border-radius:2px}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:var(--navy);color:#fff;padding:11px 16px;border-radius:var(--radius);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;transform:translateY(8px);transition:all .28s ease;pointer-events:none;max-width:280px;border-left:3px solid var(--blue)}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.animate{animation:fadeInUp .5s ease forwards;opacity:0}
+.d1{animation-delay:.05s}.d2{animation-delay:.1s}.d3{animation-delay:.15s}.d4{animation-delay:.2s}.d5{animation-delay:.25s}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg></div>
+      <div class="logo-text">EMLE <span>QBank</span></div>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="qbank.html">QBank</a>
+      <a href="ai-generator.html">AI Generator</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="dashboard.html" class="active">Dashboard</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-btn" id="themeToggle">🌙</button>
+      <div class="user-pill" id="userPill"><div class="user-av" id="userAv">D</div><span id="userLabel">Dr. ...</span></div>
+      <button class="btn-logout" onclick="logout()">Log Out</button>
+      <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- WELCOME -->
+  <div class="welcome-banner animate d1">
+    <div class="wb-text">
+      <div class="wb-greeting">🌟 Welcome back,</div>
+      <div class="wb-name" id="wbName">Dr. Mohamed Hassan</div>
+      <div class="wb-sub">Last session: Yesterday, 9:00 PM • Today's suggested tasks: 3 📋</div>
+    </div>
+    <div class="wb-actions">
+      <button class="btn-wb btn-wb-white" onclick="window.location.href='qbank.html'">🚀 Start Studying</button>
+      <button class="btn-wb btn-wb-ghost" onclick="window.location.href='ai-generator.html'">🤖 AI Generator</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card animate d2">
+      <div class="sc-header">
+        <div class="sc-icon" style="background:rgba(0,87,255,.08)">📚</div>
+        <span class="sc-badge up">+12 today</span>
+      </div>
+      <div class="sc-num" id="answeredNum">247</div>
+      <div class="sc-label">Questions Answered</div>
+      <div class="mini-bar"><div class="mini-fill" id="answeredBar" style="background:var(--blue);width:0"></div></div>
+    </div>
+    <div class="stat-card animate d3">
+      <div class="sc-header">
+        <div class="sc-icon" style="background:rgba(16,185,129,.08)">✅</div>
+        <span class="sc-badge up">↑ from 78%</span>
+      </div>
+      <div class="sc-num" style="color:var(--green)">80%</div>
+      <div class="sc-label">Overall Accuracy</div>
+      <div class="mini-bar"><div class="mini-fill" id="accuracyBar" style="background:var(--green);width:0"></div></div>
+    </div>
+    <div class="stat-card animate d4">
+      <div class="sc-header">
+        <div class="sc-icon" style="background:rgba(245,158,11,.08)">🏆</div>
+        <span class="sc-badge gold">AI Prediction</span>
+      </div>
+      <div class="sc-num" style="color:var(--amber)">73</div>
+      <div class="sc-label">Predicted EMLE Score</div>
+      <div class="mini-bar"><div class="mini-fill" id="scoreBar" style="background:var(--amber);width:0"></div></div>
+    </div>
+    <div class="stat-card animate d5">
+      <div class="sc-header">
+        <div class="sc-icon" style="background:rgba(139,92,246,.08)">🔥</div>
+        <span class="sc-badge info">12 sessions</span>
+      </div>
+      <div class="sc-num" style="color:#8B5CF6">18</div>
+      <div class="sc-label">Day Streak</div>
+      <div class="streak-row" id="streakRow"></div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <div>
+      <!-- QUICK ACTIONS -->
+      <div class="panel animate d2" style="margin-bottom:20px">
+        <div class="panel-header"><div class="panel-title">⚡ Quick Actions</div></div>
+        <div class="actions-grid">
+          <div class="action-tile" onclick="window.location.href='qbank.html'">
+            <div class="at-icon">📝</div>
+            <div class="at-label">Start QBank</div>
+            <div class="at-sub">New quiz session</div>
+          </div>
+          <div class="action-tile" onclick="window.location.href='qbank.html'">
+            <div class="at-icon">🎓</div>
+            <div class="at-label">Tutor Mode</div>
+            <div class="at-sub">With explanations</div>
+          </div>
+          <div class="action-tile" onclick="window.location.href='qbank.html'">
+            <div class="at-icon">⏱</div>
+            <div class="at-label">Full Mock Exam</div>
+            <div class="at-sub">100 Qs · 3 Hours</div>
+          </div>
+          <div class="action-tile" onclick="window.location.href='ai-generator.html'">
+            <div class="at-icon">🤖</div>
+            <div class="at-label">AI Generator</div>
+            <div class="at-sub">From your notes</div>
+          </div>
+          <div class="action-tile" onclick="toast('SmartCards coming soon!')">
+            <div class="at-icon">🃏</div>
+            <div class="at-label">SmartCards</div>
+            <div class="at-sub">47 due for review</div>
+          </div>
+          <div class="action-tile" onclick="window.location.href='pricing.html'">
+            <div class="at-icon">🏆</div>
+            <div class="at-label">Upgrade Plan</div>
+            <div class="at-sub">Unlock everything</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBJECT PERFORMANCE -->
+      <div class="panel animate d3">
+        <div class="panel-header"><div class="panel-title">📊 Performance by Subject</div><span class="panel-link">Full Report →</span></div>
+        <div id="subjPerf"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div>
+      <!-- PREDICTED SCORE -->
+      <div class="score-card animate d2">
+        <div class="score-lbl">Predicted EMLE Score</div>
+        <div class="score-num">73</div>
+        <div class="score-sub">out of 100</div>
+        <div class="pass-pill"><span class="pass-dot"></span>Pass Probability: High</div>
+      </div>
+
+      <!-- TODAY'S PLAN -->
+      <div class="panel animate d3" style="margin-bottom:16px">
+        <div class="panel-header" style="margin-bottom:14px"><div class="panel-title">📋 Today's Study Plan</div></div>
+        <div class="task-item" onclick="window.location.href='qbank.html'">
+          <div class="task-icon" style="background:rgba(239,68,68,.08)">❤️</div>
+          <div><div class="task-name">Internal Medicine</div><div class="task-meta">20 Cardiology questions</div></div>
+          <span class="task-badge" style="background:rgba(239,68,68,.1);color:var(--red)">Weak</span>
+        </div>
+        <div class="task-item" onclick="window.location.href='qbank.html'">
+          <div class="task-icon" style="background:rgba(16,185,129,.08)">👶</div>
+          <div><div class="task-name">Pediatrics</div><div class="task-meta">15 review questions</div></div>
+          <span class="task-badge" style="background:rgba(16,185,129,.1);color:var(--green)">Strong</span>
+        </div>
+        <div class="task-item" onclick="window.location.href='ai-generator.html'">
+          <div class="task-icon" style="background:rgba(245,158,11,.08)">🤖</div>
+          <div><div class="task-name">AI Generator</div><div class="task-meta">Surgery from notes</div></div>
+          <span class="task-badge" style="background:rgba(245,158,11,.1);color:var(--amber)">Suggested</span>
+        </div>
+        <div class="task-item" onclick="toast('SmartCards coming soon!')">
+          <div class="task-icon" style="background:rgba(139,92,246,.08)">🃏</div>
+          <div><div class="task-name">SmartCards</div><div class="task-meta">47 cards due today</div></div>
+          <span class="task-badge" style="background:rgba(139,92,246,.1);color:#8B5CF6">Daily</span>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY -->
+      <div class="panel animate d4">
+        <div class="panel-header" style="margin-bottom:14px"><div class="panel-title">🕐 Recent Activity</div></div>
+        <div class="activity-row"><div class="act-dot" style="background:var(--green)"></div><div><div class="act-text">Solved 25 Internal Medicine questions — 88% accuracy</div><div class="act-time">2 hours ago</div></div></div>
+        <div class="activity-row"><div class="act-dot" style="background:var(--blue)"></div><div><div class="act-text">Generated 10 AI questions on Pulmonology</div><div class="act-time">Yesterday 11 PM</div></div></div>
+        <div class="activity-row"><div class="act-dot" style="background:var(--amber)"></div><div><div class="act-text">Reviewed 32 Pediatrics SmartCards</div><div class="act-time">Yesterday 9 PM</div></div></div>
+        <div class="activity-row"><div class="act-dot" style="background:#8B5CF6"></div><div><div class="act-text">Completed Full Mock Exam — Score: 72 / 100</div><div class="act-time">3 days ago</div></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+const savedTheme = localStorage.getItem('emle_theme') || 'light';
+document.documentElement.setAttribute('data-theme', savedTheme);
+const tb = document.getElementById('themeToggle');
+tb.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+tb.onclick = () => {
+  const c = localStorage.getItem('emle_theme') || 'light', n = c === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('emle_theme', n);
+  document.documentElement.setAttribute('data-theme', n);
+  tb.textContent = n === 'dark' ? '☀️' : '🌙';
+};
+
+// Auth guard
+const user = JSON.parse(localStorage.getItem('emle_user') || 'null');
+if (!user || !user.loggedIn) { window.location.href = 'login.html'; }
+else {
+  const first = user.name.split(' ')[0];
+  document.getElementById('wbName').textContent = 'Dr. ' + user.name;
+  document.getElementById('userLabel').textContent = 'Dr. ' + first;
+  document.getElementById('userAv').textContent = first[0].toUpperCase();
+}
+function logout() { localStorage.removeItem('emle_user'); window.location.href = 'index.html'; }
+
+// Animate bars
+setTimeout(() => {
+  document.getElementById('answeredBar').style.width = '24.7%';
+  document.getElementById('accuracyBar').style.width = '80%';
+  document.getElementById('scoreBar').style.width = '73%';
+}, 400);
+
+// Streak
+const sr = document.getElementById('streakRow');
+for (let i = 0; i < 21; i++) {
+  const d = document.createElement('div');
+  d.className = 'streak-cell';
+  d.style.background = i < 18 ? 'var(--blue)' : 'rgba(0,87,255,.18)';
+  d.style.opacity = i < 18 ? (0.4 + (i / 18) * 0.6).toFixed(2) : '1';
+  sr.appendChild(d);
+}
+
+// Subject performance
+const subjects = [
+  { icon:'❤️', name:'Internal Medicine', pct:80, color:'#EF4444', stars:4 },
+  { icon:'🔬', name:'General Surgery', pct:72, color:'#3B82F6', stars:3 },
+  { icon:'👶', name:'Pediatrics', pct:88, color:'#10B981', stars:4 },
+  { icon:'🤰', name:'OB/GYN', pct:64, color:'#A855F7', stars:3 },
+  { icon:'🚑', name:'Emergency Medicine', pct:77, color:'#F59E0B', stars:4 },
+];
+const perf = document.getElementById('subjPerf');
+subjects.forEach(s => {
+  const stars = '⭐'.repeat(s.stars) + '☆'.repeat(5 - s.stars);
+  perf.innerHTML += `
+    <div class="subj-row">
+      <span class="sr-icon">${s.icon}</span>
+      <span class="sr-name">${s.name}</span>
+      <div class="sr-bar"><div class="sr-fill" data-w="${s.pct}" style="background:${s.color};width:0"></div></div>
+      <span class="sr-pct" style="color:${s.color}">${s.pct}%</span>
+      <span class="sr-stars">${stars}</span>
+    </div>`;
+});
+setTimeout(() => {
+  document.querySelectorAll('.sr-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
+}, 500);
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.opacity = '1'; el.style.transform = 'translateY(0)';
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; }, 2500);
+}
+</script>
+</body>
+</html>
